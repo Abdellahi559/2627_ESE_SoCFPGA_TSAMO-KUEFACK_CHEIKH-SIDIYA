@@ -1,0 +1,6 @@
+# UNCONFIGURED FSTAB FOR BASE SYSTEM
+#
+# <file system> <mount point>   <type>  <options>       <dump>  <pass>
+
+none		    /tmp	tmpfs	defaults,noatime,mode=1777	0	0
+/dev/mmcblk0p2	/	    ext4	defaults	                0	1
