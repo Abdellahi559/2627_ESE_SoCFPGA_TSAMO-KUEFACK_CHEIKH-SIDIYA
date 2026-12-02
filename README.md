@@ -2,7 +2,7 @@
  
 **Binome :** TSAMO-KUEFACK Florette / CHEIKH-SIDIYA Abdellahi
  
-**Matiere :** SoC FPGA  ENSEA 3ESE, 2026-2027
+**Matiere :** SoC FPGA  ENSEA 3ESE 2026-2027
  
 ---
  
