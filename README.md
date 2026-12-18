@@ -523,16 +523,32 @@ Le programme compte aussi les frames manquees (saut dans les numeros de frame), 
 
 ```
 .
-+-- README.md                 ce compte-rendu
-+-- images/                   captures d'ecran
-+-- u-boot.patch, u-boot.config
-+-- linux.config
-+-- rootfs-etc/               fichiers de configuration du rootfs
-+-- tp2/                      custom_leds, blink_leds, device tree, driver
-+-- tp4/
-    +-- fpga/                 encoder_avalon.vhd, sprites_avalon.vhd, hdmi_top.vhd,
-    |                         *_hw.tcl, soc_system.qsys, top-level, .qsf, .sdc
-    +-- driver/               encoder.c, game.c, Makefile
-    +-- user/                 enc_read.c, sprite_test.c, game.c
-    +-- socfpga_cyclone5_de0_nano_soc.dts
++-- README.md                   ce compte-rendu
++-- images/                     captures d'ecran
++-- binaires/                   fichiers pre-compiles pour la carte SD
+|   +-- soc_system.rbf              bitstream FPGA (TP2/TP4)
+|   +-- socfpga_cyclone5_de0_nano_soc.dtb
++-- device_tree/
+|   +-- socfpga_cyclone5_de0_nano_soc.dts   device tree de la carte (source)
++-- tp1/                        mise en place du systeme Linux
+|   +-- hello.c                     programme de test
+|   +-- extlinux.conf               configuration du bootloader
+|   +-- u-boot.config, u-boot.patch
+|   +-- linux.config
+|   +-- rootfs-etc/                 fichiers de configuration du rootfs
+|       +-- fstab, hostname
+|       +-- network/interfaces
+|       +-- ssh/sshd_config
++-- tp2/                        communication HPS-FPGA et modules noyau
+|   +-- user/                       programmes utilisateur (blink_leds, clignot_led)
+|   +-- modules/                    modules noyau (hello, led_hps, led_timer, led_proc)
+|   +-- driver_leds/                driver platform custom_leds
+|   +-- fpga/                       IP custom_leds, top-level, device tree, qsys
++-- tp3/                        interruptions
+|   +-- button_counter.c, Makefile
++-- tp4/                        projet de synthese (casse-brique)
+    +-- fpga/                       encoder_avalon, sprites_avalon, hdmi_top,
+    |                               PLL, *_hw.tcl, soc_system.qsys, top-level, .qsf, .sdc
+    +-- driver/                     encoder.c, game.c, Makefile
+    +-- user/                       enc_read.c, sprite_test.c, game.c
 ```
