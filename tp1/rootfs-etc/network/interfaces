@@ -1,3 +1,8 @@
 # interfaces(5) file used by ifup(8) and ifdown(8)
 # Include files from /etc/network/interfaces.d:
 source /etc/network/interfaces.d/*
+auto lo end0
+iface lo inet loopback
+
+allow-hotplug end0
+iface end0 inet dhcp

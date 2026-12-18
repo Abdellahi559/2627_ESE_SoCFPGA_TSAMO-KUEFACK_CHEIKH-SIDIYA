@@ -1,0 +1,101 @@
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+
+entity hdmi_top is
+    port (
+        clk_50       : in    std_logic;
+        reset_n      : in    std_logic;
+        hdmi_tx_int  : in    std_logic;
+        hdmi_i2c_scl : inout std_logic;
+        hdmi_i2c_sda : inout std_logic;
+        hdmi_tx_clk  : out   std_logic;
+        hdmi_tx_d    : out   std_logic_vector(23 downto 0);
+        hdmi_tx_de   : out   std_logic;
+        hdmi_tx_hs   : out   std_logic;
+        hdmi_tx_vs   : out   std_logic;
+        new_frame    : out   std_logic
+    );
+end entity;
+
+architecture rtl of hdmi_top is
+
+    component pll_hdmi is
+        port (
+            refclk   : in  std_logic;
+            rst      : in  std_logic;
+            outclk_0 : out std_logic;
+            locked   : out std_logic
+        );
+    end component;
+
+    constant H_ACTIVE : positive := 1280;
+    constant V_ACTIVE : positive := 720;
+
+    signal clk_pixel   : std_logic;
+    signal pll_locked  : std_logic;
+    signal pll_rst     : std_logic;
+    signal pix_reset_n : std_logic;
+    signal x      : natural range 0 to H_ACTIVE - 1;
+    signal y      : natural range 0 to V_ACTIVE - 1;
+    signal active : std_logic;
+    signal rgb    : std_logic_vector(23 downto 0);
+
+begin
+
+    pll_rst <= not reset_n;
+
+    pll : pll_hdmi
+        port map (refclk => clk_50, rst => pll_rst,
+                  outclk_0 => clk_pixel, locked => pll_locked);
+
+    pix_reset_n <= reset_n and pll_locked;
+
+    config : entity work.adv7513_config
+        generic map (CLK_FREQ => 50_000_000, VIC => 4)
+        port map (clk => clk_50, reset_n => reset_n,
+                  hdmi_tx_int => hdmi_tx_int, ready => open,
+                  i2c_scl => hdmi_i2c_scl, i2c_sda => hdmi_i2c_sda);
+
+    timings : entity work.hdmi_generator
+        generic map (PIXEL_LATENCY => 1)
+        port map (clk => clk_pixel, reset_n => pix_reset_n,
+                  o_x => x, o_y => y, o_active => active,
+                  o_new_frame => new_frame,
+                  o_hs => hdmi_tx_hs, o_vs => hdmi_tx_vs, o_de => hdmi_tx_de);
+
+    mire : process (clk_pixel, pix_reset_n)
+        variable xu : unsigned(10 downto 0);
+        variable yu : unsigned(9 downto 0);
+    begin
+        if pix_reset_n = '0' then
+            rgb <= (others => '0');
+        elsif rising_edge(clk_pixel) then
+            xu := to_unsigned(x, 11);
+            yu := to_unsigned(y, 10);
+            if active = '0' then
+                rgb <= x"000000";
+            elsif x = 0 or x = H_ACTIVE - 1 or y = 0 or y = V_ACTIVE - 1 then
+                rgb <= x"FFFFFF";
+            elsif y < V_ACTIVE / 2 then
+                if    x < 160  then rgb <= x"FFFFFF";
+                elsif x < 320  then rgb <= x"FFFF00";
+                elsif x < 480  then rgb <= x"00FFFF";
+                elsif x < 640  then rgb <= x"00FF00";
+                elsif x < 800  then rgb <= x"FF00FF";
+                elsif x < 960  then rgb <= x"FF0000";
+                elsif x < 1120 then rgb <= x"0000FF";
+                else                rgb <= x"000000";
+                end if;
+            else
+                rgb <= std_logic_vector(xu(7 downto 0))
+                     & std_logic_vector(yu(7 downto 0))
+                     & std_logic_vector(xu(10 downto 3));
+            end if;
+        end if;
+    end process;
+
+    hdmi_tx_d   <= rgb;
+    hdmi_tx_clk <= not clk_pixel;
+
+end architecture;
